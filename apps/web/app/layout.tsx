@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import Provider from "../Provider";
+import RecoilProvider from "../RecoilProvider";
+import { Toaster } from "sonner"
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -24,7 +27,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        {children}
+        <Provider>
+          <RecoilProvider>
+            {children}
+            <Toaster richColors position="top-right" />
+          </RecoilProvider>
+        </Provider>
       </body>
     </html>
   );

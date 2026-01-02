@@ -4,15 +4,15 @@ import { ReactNode } from "react";
 
 interface ButtonProps {
   children: ReactNode;
-  className?: string;
-  appName: string;
+  onClick : () => void;
+  className : string
 }
 
-export const Button = ({ children, className, appName }: ButtonProps) => {
+export const Button = ({ children, onClick, className}: ButtonProps) => {
   return (
     <button
+      onClick={onClick}
       className={className}
-      onClick={() => alert(`Hello from your ${appName} app!`)}
     >
       {children}
     </button>
