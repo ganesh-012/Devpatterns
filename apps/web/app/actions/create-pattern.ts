@@ -13,11 +13,12 @@ export async function createPattern(data: {
   tags: { name: string }[];
 }) {
   const slug = slugify(data.title);
+
   const tagNames = data.tags.map(tag => tag.name);
   
   const session = await getServerSession(authOptions)
 
-  if (!session?.user?.id) {
+  if (!session?.user.id) {
     throw new Error("Unauthorized")
   }
 

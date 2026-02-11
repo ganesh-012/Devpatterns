@@ -4,8 +4,9 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import prisma from "@repo/db/client";
 import bcrypt from "bcrypt";
 import GoogleProvider from "next-auth/providers/google";
+import { NextAuthOptions } from 'next-auth';
 
-export const authOptions = {
+export const authOptions: NextAuthOptions = {
   providers: [
     CredentialsProvider({
       // The name to display on the sign in form (e.g. 'Sign in with...')
@@ -22,7 +23,7 @@ export const authOptions = {
         },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials : Record<"email" | "password", string> | undefined): Promise<{ id: string; name: string; email: string; password: string | null; createdAt: Date; }>{
         // You need to provide your own logic here that takes the credentials
         // submitted and returns either a object representing a user or value
         // that is false/null if the credentials are invalid.
@@ -31,13 +32,13 @@ export const authOptions = {
         // (i.e., the request IP address)
         console.log({ credentials }, "credentials in route.ts file");
 
-        if (!credentials.email || !credentials.password) {
+        if (!credentials?.email || !credentials?.password) {
           throw new Error("Missing credentials")
         }
 
         const ExistingUser = await prisma.user.findUnique({
           where: {
-            email: credentials.email,
+            email: credentials?.email,
           },
         });
 
@@ -47,19 +48,20 @@ export const authOptions = {
 
         const passwordMatch = await bcrypt.compare(
           credentials.password,
-          ExistingUser.password
+          ExistingUser.password ?? ""
         );
 
         // If no error and we have user data, return it
         if (!passwordMatch) {
           throw new Error("Invalid credentials")
         }
+        console.log('existing user is : ', ExistingUser);
         return ExistingUser   
       },
     }),
     GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      clientId : process.env.GOOGLE_CLIENT_ID as string,
+      clientSecret : process.env.GOOGLE_CLIENT_SECRET as string
     }),
   ],
 
@@ -74,19 +76,19 @@ export const authOptions = {
 
   callbacks: {
     async signIn({ account, profile, user }) {
-      //console.log({ account, profile, user });
+      console.log("signin callback : ", { account, profile, user });
       if (account?.provider === "google") {
         const ExistingUser = await prisma.user.findUnique({
           where: {
-            email: profile.email,
+            email: profile?.email,
           },
         });
 
         if (!ExistingUser) {
           await prisma.user.create({
             data: {
-              email: user.email,
-              name: user.name,
+              email : user.email || "",
+              name : user.name || ""
             },
           });
         }
@@ -95,20 +97,20 @@ export const authOptions = {
     },
 
     async jwt({ token, user, account, profile, isNewUser }) {
-      // console.log("jwt callback :", {
-      //   token,
-      //   user,
-      //   account,
-      //   profile,
-      //   isNewUser,
-      // });
-      return token;
+      console.log("jwt callback : ", {token, user, account, profile, isNewUser})
+      if(user){
+        token.id = user.id
+      }
+      return token
     },
 
     async session({ session, user, token }) {
-      session.user.id = token.sub;
-      //console.log("session callback :", { session, user, token });
-      return session;
+      console.log("session callback :", { session, user, token });
+      if (session.user) {
+          session.user.id = (token.id ?? token.sub) as string
+      }
+      console.log("session.user :", session.user)
+      return session
     },
   },
 };

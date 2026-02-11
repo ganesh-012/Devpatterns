@@ -1,13 +1,32 @@
 import prisma from "@repo/db/client"
 
+type Pattern =  {
+  id: string;
+  title: string;
+  slug: string;
+  problem: string;
+  solution: string;
+  code: string;
+  usage: string | null;
+  tags: string[];
+  createdAt: Date;
+  updatedAt: Date;
+  userId: string;
+}
+
 export default async function PatternDetail({ params }: {params : {slug : string}}) {
   const { slug } = await params;
 
-  const pattern: any = await prisma.pattern.findUnique({
+  const pattern: Pattern | null = await prisma.pattern.findUnique({
     where: {
       slug
     },
   })
+
+  if (!pattern) {
+    return <div>Pattern not found</div>
+  }
+
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-10 shadow-lg mt-5">

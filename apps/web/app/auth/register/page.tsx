@@ -13,7 +13,7 @@ export default function Register() {
         name : '',
         password : ''
      })
-     const handleRegister = async(e) => {
+     const handleRegister = async(e : any) => {
         e.preventDefault();
         setLoading(true)
 

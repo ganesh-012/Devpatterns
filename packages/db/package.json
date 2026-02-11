@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "generate": "prisma generate"
   },
   "keywords": [],
   "author": "",
@@ -12,13 +13,13 @@
   "type": "module",
   "devDependencies": {
     "dotenv": "^16.0.3",
-    "prisma": "^7.1.0"
+    "prisma": "^7.3.0"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.1.0",
-    "@prisma/client": "^7.1.0"
+    "@prisma/client": "^7.3.0"
   },
-  "exports" : {
-    "./client" : "./index.ts"
+  "exports": {
+    "./client": "./index.ts"
   }
 }
